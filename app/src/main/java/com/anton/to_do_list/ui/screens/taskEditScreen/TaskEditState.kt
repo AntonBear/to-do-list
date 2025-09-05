@@ -1,0 +1,9 @@
+package com.anton.to_do_list.ui.screens.taskEditScreen
+
+data class TaskEditState(
+    val taskId: Int = -1,
+    val title: String = "",
+    val description: String = "",
+    val date: Long = System.currentTimeMillis(),
+    val showDatePicker: Boolean = false,
+)
