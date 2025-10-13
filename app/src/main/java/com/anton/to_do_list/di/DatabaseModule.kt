@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.anton.to_do_list.data.local.database.AppDatabase
 import com.anton.to_do_list.data.local.dao.TaskDao
+import com.anton.to_do_list.data.local.dao.OfflineOperationDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,8 +23,11 @@ object DatabaseModule {
             context,
             AppDatabase::class.java,
             "todo.db"
-        ).build()
+        ).fallbackToDestructiveMigration().build()
 
     @Provides
     fun provideTaskDao(db: AppDatabase): TaskDao = db.taskDao()
+
+    @Provides
+    fun provideOfflineOperationDao(db: AppDatabase): OfflineOperationDao = db.offlineOperationDao()
 }
