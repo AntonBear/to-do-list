@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import android.util.Base64
 import android.graphics.BitmapFactory
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
@@ -53,6 +54,20 @@ fun TaskEditScreen(
     }
 
     val state by viewModel.state.collectAsState()
+
+    // Launcher для выбора фото из галереи
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let {
+            context.contentResolver.openInputStream(it)?.use { inputStream ->
+                val bytes = inputStream.readBytes()
+                val encoded = Base64.encodeToString(bytes, Base64.DEFAULT)
+                viewModel.handleIntent(TaskEditIntent.SetPhotoBase64(encoded))
+            }
+        }
+    }
+
 
     Card(
         modifier = Modifier
@@ -81,7 +96,6 @@ fun TaskEditScreen(
             )
 
             Spacer(Modifier.height(12.dp))
-            // === Чекбокс выполнения задачи ===
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Выполнено", modifier = Modifier.padding(end = 8.dp))
                 Switch(
@@ -91,18 +105,29 @@ fun TaskEditScreen(
                     }
                 )
             }
+
             Spacer(Modifier.height(12.dp))
-            // === Кнопка выбора фото ===
-            Button(onClick = {/* TODO: стартовать пикер */}, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = { photoPickerLauncher.launch("image/*") },
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text("Добавить фото")
             }
-            if (state.photoBase64 != null) {
-                val decoded = Base64.decode(state.photoBase64, Base64.DEFAULT)
+
+            state.photoBase64?.let { base64 ->
+                val decoded = Base64.decode(base64, Base64.DEFAULT)
                 val bitmap = BitmapFactory.decodeByteArray(decoded, 0, decoded.size)
                 bitmap?.let {
-                    Image(it.asImageBitmap(), contentDescription = "Фото задачи", modifier = Modifier.height(120.dp).padding(top = 8.dp))
+                    Image(
+                        it.asImageBitmap(),
+                        contentDescription = "Фото задачи",
+                        modifier = Modifier
+                            .height(120.dp)
+                            .padding(top = 8.dp)
+                    )
                 }
             }
+
             Spacer(Modifier.height(24.dp))
             ActionButtons(
                 onCancel = { navController.popBackStack() },
@@ -116,9 +141,7 @@ fun TaskEditScreen(
     }
 
     if (state.showDatePicker) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = state.date
-        )
+        val pickerState = rememberDatePickerState(initialSelectedDateMillis = state.date)
 
         DatePickerDialog(
             onDismissRequest = { viewModel.handleIntent(TaskEditIntent.DatePickerDismissed) },
