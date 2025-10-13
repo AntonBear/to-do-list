@@ -1,15 +1,14 @@
 package com.anton.to_do_list.ui.components
 
 import android.content.Context
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -34,7 +33,8 @@ fun TaskCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 4.dp)
+            .clickable { onEdit(task) },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
@@ -45,6 +45,28 @@ fun TaskCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val isDone = task.description.startsWith("Выполнено")
+
+            if (isDone) {
+                Icon(
+                    imageVector = Icons.Filled.CheckCircle,
+                    contentDescription = "Выполнено",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(end = 12.dp)
+                )
+            } else {
+                // Круг без дополнительных иконок/зависимостей
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .padding(end = 12.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                            shape = CircleShape
+                        )
+                )
+            }
+
             Column(modifier = Modifier.weight(1f)) {
                 Text(task.title, style = MaterialTheme.typography.titleMedium)
                 Text(task.description, style = MaterialTheme.typography.bodyMedium)
@@ -56,13 +78,12 @@ fun TaskCard(
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            Row {
-                IconButton(onClick = { onDelete(task) }) {
-                    Icon(Icons.Default.Delete, contentDescription = context.getString(R.string.delete_task))
-                }
-                IconButton(onClick = { onEdit(task) }) {
-                    Icon(Icons.Default.Edit, contentDescription = context.getString(R.string.edit_task))
-                }
+
+            IconButton(onClick = { onDelete(task) }) {
+                Icon(
+                    imageVector = Icons.Filled.Delete,
+                    contentDescription = context.getString(R.string.delete_task)
+                )
             }
         }
     }

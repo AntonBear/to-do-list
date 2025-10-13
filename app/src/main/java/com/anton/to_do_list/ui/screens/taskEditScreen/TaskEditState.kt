@@ -5,5 +5,7 @@ data class TaskEditState(
     val title: String = "",
     val description: String = "",
     val date: Long = System.currentTimeMillis(),
+    val isCompleted: Boolean = false,
+    val photoBase64: String? = null,
     val showDatePicker: Boolean = false,
 )

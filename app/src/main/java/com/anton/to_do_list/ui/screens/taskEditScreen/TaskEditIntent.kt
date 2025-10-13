@@ -8,4 +8,6 @@ sealed interface TaskEditIntent {
     object OpenDatePicker : TaskEditIntent
     data class DatePicked(val date: Long) : TaskEditIntent
     object DatePickerDismissed : TaskEditIntent
+    data class SetCompleted(val isCompleted: Boolean) : TaskEditIntent
+    data class SetPhotoBase64(val photoBase64: String?) : TaskEditIntent
 }

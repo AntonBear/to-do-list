@@ -9,7 +9,7 @@ import com.anton.to_do_list.data.local.dao.OfflineOperationDao
 
 @Database(
     entities = [TaskEntity::class, OfflineOperationEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

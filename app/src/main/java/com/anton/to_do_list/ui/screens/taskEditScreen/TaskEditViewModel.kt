@@ -25,6 +25,8 @@ class TaskEditViewModel @Inject constructor(
             is TaskEditIntent.LoadTask -> loadTask(intent.taskId)
             is TaskEditIntent.SetTitle -> _state.update { it.copy(title = intent.title) }
             is TaskEditIntent.SetDescription -> _state.update { it.copy(description = intent.description) }
+            is TaskEditIntent.SetCompleted -> _state.update { it.copy(isCompleted = intent.isCompleted) }
+            is TaskEditIntent.SetPhotoBase64 -> _state.update { it.copy(photoBase64 = intent.photoBase64) }
             is TaskEditIntent.OpenDatePicker -> {
                 _state.update { it.copy(showDatePicker = true) }
             }
@@ -49,6 +51,8 @@ class TaskEditViewModel @Inject constructor(
                     title = task.title,
                     description = task.description,
                     date = task.dueDate,
+                    isCompleted = task.isCompleted,
+                    photoBase64 = task.photoBase64
                 )
             }
         }
@@ -65,6 +69,8 @@ class TaskEditViewModel @Inject constructor(
                     title = title,
                     description = description,
                     dueDate = date,
+                    isCompleted = isCompleted,
+                    photoBase64 = photoBase64
                 )
             }
 

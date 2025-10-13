@@ -12,7 +12,7 @@ import com.google.gson.Gson
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-    private const val BASE_URL = "http://10.0.2.2:8080" // изменить на нужный host
+    private const val BASE_URL = "http://10.0.2.2:8080"
 
     @Provides
     @Singleton

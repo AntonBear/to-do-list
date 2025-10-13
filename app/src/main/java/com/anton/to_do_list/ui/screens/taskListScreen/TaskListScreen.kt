@@ -1,7 +1,9 @@
 package com.anton.to_do_list.ui.screens.taskListScreen
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -17,6 +20,10 @@ import androidx.navigation.NavController
 import com.anton.to_do_list.Routes
 import com.anton.to_do_list.ui.components.AddTaskButton
 import com.anton.to_do_list.ui.components.TaskCard
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
 
 @Composable
 fun TaskListScreen(
@@ -26,8 +33,8 @@ fun TaskListScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
 
-    Column(modifier = Modifier.padding(16.dp)) {
-        LazyColumn {
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(modifier = Modifier.padding(16.dp)) {
             items(state.tasks) { task ->
                 TaskCard(
                     task = task,
@@ -37,9 +44,13 @@ fun TaskListScreen(
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        AddTaskButton(onClick = { navController.navigate("${Routes.EDIT}/0") }, context = context)
+        FloatingActionButton(
+            onClick = { navController.navigate("${Routes.EDIT}/0") },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(24.dp)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = "Добавить задачу")
+        }
     }
 }
