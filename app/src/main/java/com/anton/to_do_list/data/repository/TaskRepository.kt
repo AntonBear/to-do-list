@@ -16,9 +16,10 @@ class TaskRepository @Inject constructor(
     private val taskDao: TaskDao,
     private val offlineOperationDao: OfflineOperationDao,
     private val taskApi: TaskApi,
-    private val gson: Gson // provide in DI
+    private val gson: Gson
 ) {
     fun getAllTasks(): Flow<List<TaskEntity>> = taskDao.getAll()
+
 
     suspend fun addTask(task: TaskEntity) {
         taskDao.insert(task)

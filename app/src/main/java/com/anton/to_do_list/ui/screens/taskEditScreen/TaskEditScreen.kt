@@ -55,7 +55,6 @@ fun TaskEditScreen(
 
     val state by viewModel.state.collectAsState()
 
-    // Launcher для выбора фото из галереи
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = androidx.activity.result.contract.ActivityResultContracts.GetContent()
     ) { uri ->
@@ -67,7 +66,6 @@ fun TaskEditScreen(
             }
         }
     }
-
 
     Card(
         modifier = Modifier
