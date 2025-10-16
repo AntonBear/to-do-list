@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TaskListViewModel @Inject constructor(
-    private val repository: TaskRepository,
+    private val repository: TaskRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TaskState())
@@ -39,11 +39,7 @@ class TaskListViewModel @Inject constructor(
     private fun addTask(title: String, description: String, dueDate: Long) {
         viewModelScope.launch {
             repository.addTask(
-                TaskEntity(
-                    title = title,
-                    description = description,
-                    dueDate = dueDate
-                )
+                TaskEntity(title = title, description = description, dueDate = dueDate)
             )
             _state.update { it.copy(title = "", description = "") }
         }
@@ -52,7 +48,7 @@ class TaskListViewModel @Inject constructor(
     private fun updateTask(task: TaskEntity) {
         viewModelScope.launch {
             repository.updateTask(task)
-            _state.update { it.copy(currentTask = null, title = "", description = "") }
+            _state.update { it.copy(currentTask = null) }
         }
     }
 
