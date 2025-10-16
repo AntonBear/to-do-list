@@ -2,9 +2,7 @@ package com.anton.to_do_list.data.repository
 
 import com.anton.to_do_list.data.local.dao.OfflineOperationDao
 import com.anton.to_do_list.data.local.dao.TaskDao
-import com.anton.to_do_list.data.local.entity.OfflineOperationEntity
 import com.anton.to_do_list.data.local.entity.SyncStatus
-import com.anton.to_do_list.data.local.entity.TaskEntity
 import com.anton.to_do_list.data.network.TaskApi
 import com.anton.to_do_list.data.network.TaskDto
 import com.google.gson.Gson

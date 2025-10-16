@@ -4,7 +4,6 @@ import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.Response
 
-// DTO for add/update task
  data class TaskDto(
     val id: String? = null,
     val name: String,
@@ -12,7 +11,6 @@ import retrofit2.Response
     val photoBase64: String? = null
  )
 
-// DTO for task response
  data class TaskResponseDto(
     val id: String,
     val name: String,

@@ -6,7 +6,7 @@ import androidx.room.TypeConverters
 
 @Entity(tableName = "tasks")
 data class TaskEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    @PrimaryKey(autoGenerate = true) val id: Int? = 0,
     val title: String,
     val description: String,
     val dueDate: Long,
@@ -23,13 +23,4 @@ enum class SyncStatus {
     PENDING_UPDATE,
     PENDING_DELETE,
     CONFLICT,
-}
-
-class Converters {
-    @TypeConverters
-    fun fromSyncStatus(status: SyncStatus): String = status.name
-
-    @TypeConverters
-    fun toSyncStatus(value: String): SyncStatus = SyncStatus.valueOf(value)
-
 }

@@ -42,7 +42,7 @@ class TaskEditViewModel @Inject constructor(
 
     private fun loadTask(taskId: Int) {
         viewModelScope.launch {
-            taskId.takeIf { it >= 0 } ?: return@launch
+            if (taskId < 0) return@launch
             val task = repository.getTaskById(taskId) ?: return@launch
 
             _state.update {
@@ -52,7 +52,7 @@ class TaskEditViewModel @Inject constructor(
                     description = task.description,
                     date = task.dueDate,
                     isCompleted = task.isCompleted,
-                    photoBase64 = task.photoBase64
+                    photoBase64 = task.photoBase64,
                 )
             }
         }
@@ -65,7 +65,7 @@ class TaskEditViewModel @Inject constructor(
 
             val entity = with(currentValue) {
                 TaskEntity(
-                    id = taskId.takeIf { it >= 0 } ?: 0,
+                    id = taskId.takeIf { it >= 0 },
                     title = title,
                     description = description,
                     dueDate = date,
