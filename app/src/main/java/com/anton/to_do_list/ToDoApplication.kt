@@ -15,5 +15,4 @@ class ToDoApplication : Application(){
         super.onCreate()
         networkMonitor.startMonitoring()
     }
-
 }

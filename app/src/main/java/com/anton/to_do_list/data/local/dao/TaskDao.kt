@@ -35,17 +35,12 @@ interface TaskDao {
     @Query("UPDATE tasks SET remoteId = :serverId, syncStatus = :status, dueDate = :dueDate WHERE id = :localId OR remoteId = :serverId")
     suspend fun updateByRemoteId(localId: Int? = null, serverId: Int, status: SyncStatus, dueDate: Long)
 
-    // === ПОИСК ДЛЯ СИНХРОНИЗАЦИИ ===
-
-    // Все задачи, которые ещё не отправлены или изменены
     @Query("SELECT * FROM tasks WHERE syncStatus != :status")
     suspend fun getPendingTasks(status: SyncStatus = SyncStatus.SYNCED): List<TaskEntity>
 
-    // Найти задачу по remoteId (для обновления при sync)
     @Query("SELECT * FROM tasks WHERE remoteId = :remoteId LIMIT 1")
     suspend fun getByRemoteId(remoteId: Int): TaskEntity?
 
-    // Обновить remoteId после успешной отправки
     @Query("UPDATE tasks SET remoteId = :remoteId, syncStatus = :syncStatus WHERE id = :localId")
     suspend fun updateRemoteId(localId: Int, remoteId: Int, syncStatus: SyncStatus = SyncStatus.SYNCED)
 

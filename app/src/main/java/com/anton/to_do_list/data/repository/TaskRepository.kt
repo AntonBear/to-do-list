@@ -2,8 +2,8 @@ package com.anton.to_do_list.data.repository
 
 import android.util.Log
 import com.anton.to_do_list.data.local.dao.TaskDao
-import com.anton.to_do_list.data.local.entity.TaskEntity
 import com.anton.to_do_list.data.local.entity.SyncStatus
+import com.anton.to_do_list.data.local.entity.TaskEntity
 import com.anton.to_do_list.data.network.TaskApi
 import com.anton.to_do_list.data.network.TaskDto
 import kotlinx.coroutines.Dispatchers
@@ -18,15 +18,6 @@ class TaskRepository @Inject constructor(
     private val taskDao: TaskDao,
     private val taskApi: TaskApi,
 ) {
-
-    private fun taskEntityToDto(task: TaskEntity): TaskDto {
-        return TaskDto(
-            id = task.remoteId,
-            name = task.title,
-            completed = task.isCompleted,
-            photoBase64 = task.photoBase64
-        )
-    }
 
     suspend fun syncPendingTasks() {
         val unsynced = taskDao.getPendingTasks()
@@ -57,6 +48,7 @@ class TaskRepository @Inject constructor(
                     }
 
                     SyncStatus.PENDING_DELETE -> {
+                        // delete api
                     }
 
                     else -> Unit
@@ -66,9 +58,6 @@ class TaskRepository @Inject constructor(
             }
         }
     }
-
-
-
 
     suspend fun getTasks(): List<TaskEntity> {
         return try {
@@ -89,8 +78,7 @@ class TaskRepository @Inject constructor(
             } else {
                 emptyList()
             }
-        }
-        catch (e: Exception) {
+        } catch (e: Exception) {
             emptyList()
         }
     }
@@ -100,11 +88,7 @@ class TaskRepository @Inject constructor(
     suspend fun getTaskById(taskId: Int): TaskEntity? = taskDao.getTaskById(taskId)
 
     suspend fun addTask(task: TaskEntity) {
-        // 1. Вставляем задачу и получаем присвоенный ID
         val localId = taskDao.insert(task).toInt()
-        Log.d("repository", "Inserted localId = $localId")
-
-        // 2. Пробуем отправить на сервер
         try {
             val dto = TaskDto(
                 name = task.title,
@@ -124,7 +108,6 @@ class TaskRepository @Inject constructor(
                 )
             }
         } catch (e: Exception) {
-            // оффлайн
             taskDao.update(
                 task.copy(id = localId, syncStatus = SyncStatus.PENDING_CREATE)
             )
@@ -186,5 +169,13 @@ class TaskRepository @Inject constructor(
         } catch (_: Exception) {
             System.currentTimeMillis()
         }
+    }
+    private fun taskEntityToDto(task: TaskEntity): TaskDto {
+        return TaskDto(
+            id = task.remoteId,
+            name = task.title,
+            completed = task.isCompleted,
+            photoBase64 = task.photoBase64
+        )
     }
 }
