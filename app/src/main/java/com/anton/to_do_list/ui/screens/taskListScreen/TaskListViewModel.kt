@@ -1,9 +1,8 @@
 package com.anton.to_do_list.ui.screens.taskListScreen
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import com.anton.to_do_list.data.local.entity.TaskEntity
 import com.anton.to_do_list.data.repository.TaskRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,10 +22,18 @@ class TaskListViewModel @Inject constructor(
     val state: StateFlow<TaskState> = _state.asStateFlow()
 
     init {
-        // Подписка на локальные задачи
         viewModelScope.launch {
             repository.getAllTasks().collect { tasks ->
                 _state.update { it.copy(tasks = tasks) }
+            }
+        }
+
+        viewModelScope.launch {
+            try {
+                val remoteTasks = repository.getTasks()
+                _state.update { it.copy(tasks = remoteTasks) }
+            } catch (e: Exception) {
+                Log.e("TaskListViewModel", "Failed to fetch remote tasks", e)
             }
         }
     }
@@ -60,6 +67,4 @@ class TaskListViewModel @Inject constructor(
             repository.deleteTask(task)
         }
     }
-
-
 }

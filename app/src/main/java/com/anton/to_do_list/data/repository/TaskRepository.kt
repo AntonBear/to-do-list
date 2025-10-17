@@ -19,14 +19,59 @@ class TaskRepository @Inject constructor(
     private val taskApi: TaskApi,
 ) {
 
+    suspend fun getTasks(): List<TaskEntity> {
+        return try {
+            val response = taskApi.getTasks()
+            if (response.isSuccessful) {
+                val body = response.body()
+                body?.values?.map { dto ->
+                    TaskEntity(
+                        remoteId = dto.id,
+                        title = dto.name,
+                        description = "",
+                        dueDate = parseDate(dto.date),
+                        isCompleted = dto.completed,
+                        photoBase64 = dto.photoBase64,
+                        syncStatus = SyncStatus.SYNCED,
+                    )
+                } ?: emptyList()
+            } else {
+                emptyList()
+            }
+        }
+        catch (e: Exception) {
+            emptyList()
+        }
+    }
+
     fun getAllTasks() = taskDao.getAll()
 
     suspend fun getTaskById(taskId: Int): TaskEntity? = taskDao.getTaskById(taskId)
 
     suspend fun addTask(task: TaskEntity) {
-        val localTask = task.copy(syncStatus = SyncStatus.PENDING_CREATE)
-        taskDao.insert(localTask)
-        syncTask(localTask)
+        Log.d("repository", "${task.id}")
+        taskDao.insert(task)
+        try {
+            val dto = TaskDto(
+                name = task.title,
+                completed = task.isCompleted,
+                photoBase64 = task.photoBase64,
+            )
+            val response = taskApi.addTask(dto)
+            if (response.isSuccessful) {
+                val createdTask = response.body()?.values?.lastOrNull()
+                if (createdTask != null && task.id != null) {
+                    taskDao.updateRemoteId(task.id, createdTask.id)
+                }
+            } else {
+                taskDao.update(task.copy(syncStatus = SyncStatus.PENDING_CREATE))
+            }
+        } catch (e: Exception) {
+            // Оффлайн или сеть недоступна
+            taskDao.update(task.copy(syncStatus = SyncStatus.PENDING_CREATE))
+        }
+
+
     }
 
     suspend fun updateTask(task: TaskEntity) {
@@ -73,16 +118,6 @@ class TaskRepository @Inject constructor(
             } catch (e: Exception) {
                 Log.e("TaskRepository", "Exception during syncTask", e)
             }
-        }
-    }
-
-    suspend fun syncPendingTasks() = withContext(Dispatchers.IO) {
-        val pendingTasks: List<TaskEntity> = taskDao.getAllNow().filter { task ->
-            task.syncStatus == SyncStatus.PENDING_CREATE || task.syncStatus == SyncStatus.PENDING_UPDATE
-        }
-
-        pendingTasks.forEach { task ->
-            syncTask(task)
         }
     }
 
