@@ -1,6 +1,5 @@
 package com.anton.to_do_list.ui.screens.taskListScreen
 
-import SyncWorker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.OneTimeWorkRequestBuilder
@@ -18,7 +17,6 @@ import javax.inject.Inject
 @HiltViewModel
 class TaskListViewModel @Inject constructor(
     private val repository: TaskRepository,
-    private val workManager: WorkManager
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TaskState())
@@ -31,8 +29,8 @@ class TaskListViewModel @Inject constructor(
                 _state.update { it.copy(tasks = tasks) }
             }
         }
-        // Периодическая синхронизация запускается отдельно в Application.onCreate()
     }
+
 
     fun handleIntent(intent: TaskIntent) {
         when (intent) {
@@ -46,7 +44,6 @@ class TaskListViewModel @Inject constructor(
         viewModelScope.launch {
             val task = TaskEntity(title = title, description = description, dueDate = dueDate)
             repository.addTask(task)
-            triggerImmediateSync()
             _state.update { it.copy(title = "", description = "") }
         }
     }
@@ -54,7 +51,6 @@ class TaskListViewModel @Inject constructor(
     private fun updateTask(task: TaskEntity) {
         viewModelScope.launch {
             repository.updateTask(task)
-            triggerImmediateSync()
             _state.update { it.copy(currentTask = null) }
         }
     }
@@ -62,12 +58,8 @@ class TaskListViewModel @Inject constructor(
     private fun deleteTask(task: TaskEntity) {
         viewModelScope.launch {
             repository.deleteTask(task)
-            triggerImmediateSync()
         }
     }
 
-    private fun triggerImmediateSync() {
-        val workRequest = OneTimeWorkRequestBuilder<SyncWorker>().build()
-        workManager.enqueue(workRequest)
-    }
+
 }
