@@ -65,7 +65,7 @@ class TaskEditViewModel @Inject constructor(
 
             val entity = with(currentValue) {
                 TaskEntity(
-                    id = taskId.takeIf { it >= 0 },
+                    id = if (taskId >= 0) taskId else null,
                     title = title,
                     description = description,
                     dueDate = date,

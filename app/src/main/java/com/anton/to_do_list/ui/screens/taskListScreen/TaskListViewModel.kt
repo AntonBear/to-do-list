@@ -1,10 +1,10 @@
 package com.anton.to_do_list.ui.screens.taskListScreen
 
+import SyncWorker
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.anton.to_do_list.SyncWorker
 import com.anton.to_do_list.data.local.entity.TaskEntity
 import com.anton.to_do_list.data.repository.TaskRepository
 import dagger.hilt.android.lifecycle.HiltViewModel

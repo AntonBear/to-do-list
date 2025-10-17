@@ -34,8 +34,8 @@ fun TaskListScreen(
             items(state.tasks) { task ->
                 TaskCard(
                     task = task,
-                    onDelete = { viewModel.handleIntent(TaskIntent.DeleteTask(it)) },
-                    onEdit = { navController.navigate("${Routes.EDIT}/${it.id}") },
+                    onDelete = { viewModel.handleIntent(TaskIntent.DeleteTask(task)) },
+                    onEdit = { navController.navigate("${Routes.EDIT}/${task.id}") },
                     context = context
                 )
             }

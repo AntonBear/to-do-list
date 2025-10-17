@@ -4,20 +4,19 @@ import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.Response
 
- data class TaskDto(
-    val id: String? = null,
+data class TaskDto(
+    val id: Int? = null,
     val name: String,
     val completed: Boolean,
     val photoBase64: String? = null
- )
-
- data class TaskResponseDto(
-    val id: String,
+)
+data class TaskResponseDto(
+    val id: Int,
     val name: String,
     val completed: Boolean,
-    val photoBase64: String,
+    val photoBase64: String?,
     val date: String
- )
+)
 
  data class TasksResponseDto(
     val values: List<TaskResponseDto>
