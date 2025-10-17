@@ -49,30 +49,37 @@ class TaskRepository @Inject constructor(
     suspend fun getTaskById(taskId: Int): TaskEntity? = taskDao.getTaskById(taskId)
 
     suspend fun addTask(task: TaskEntity) {
-        Log.d("repository", "${task.id}")
-        taskDao.insert(task)
+        // 1. Вставляем задачу и получаем присвоенный ID
+        val localId = taskDao.insert(task).toInt()
+        Log.d("repository", "Inserted localId = $localId")
+
+        // 2. Пробуем отправить на сервер
         try {
             val dto = TaskDto(
                 name = task.title,
                 completed = task.isCompleted,
-                photoBase64 = task.photoBase64,
+                photoBase64 = task.photoBase64
             )
+
             val response = taskApi.addTask(dto)
             if (response.isSuccessful) {
                 val createdTask = response.body()?.values?.lastOrNull()
-                if (createdTask != null && task.id != null) {
-                    taskDao.updateRemoteId(task.id, createdTask.id)
+                if (createdTask != null) {
+                    taskDao.updateRemoteId(localId, createdTask.id)
                 }
             } else {
-                taskDao.update(task.copy(syncStatus = SyncStatus.PENDING_CREATE))
+                taskDao.update(
+                    task.copy(id = localId, syncStatus = SyncStatus.PENDING_CREATE)
+                )
             }
         } catch (e: Exception) {
-            // Оффлайн или сеть недоступна
-            taskDao.update(task.copy(syncStatus = SyncStatus.PENDING_CREATE))
+            // оффлайн
+            taskDao.update(
+                task.copy(id = localId, syncStatus = SyncStatus.PENDING_CREATE)
+            )
         }
-
-
     }
+
 
     suspend fun updateTask(task: TaskEntity) {
         val localTask = task.copy(syncStatus = SyncStatus.PENDING_UPDATE)
