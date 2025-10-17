@@ -40,8 +40,11 @@ class TaskRepository @Inject constructor(
                         if (response.isSuccessful) {
                             val created = response.body()?.values?.lastOrNull()
                             if (created != null) {
-                                taskDao.updateRemoteId(task.id!!, created.id)
-                                taskDao.update(task.copy(syncStatus = SyncStatus.SYNCED))
+                                val updatedTask = task.copy(
+                                    remoteId = created.id,
+                                    syncStatus = SyncStatus.SYNCED
+                                )
+                                taskDao.update(updatedTask)
                             }
                         }
                     }
