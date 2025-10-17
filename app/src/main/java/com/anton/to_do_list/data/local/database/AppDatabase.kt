@@ -7,7 +7,7 @@ import com.anton.to_do_list.data.local.entity.TaskEntity
 
 @Database(
     entities = [TaskEntity::class],
-    version = 8,
+    version = 9,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

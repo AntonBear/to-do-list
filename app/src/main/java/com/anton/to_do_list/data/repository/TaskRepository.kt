@@ -19,6 +19,54 @@ class TaskRepository @Inject constructor(
     private val taskApi: TaskApi,
 ) {
 
+    private fun taskEntityToDto(task: TaskEntity): TaskDto {
+        return TaskDto(
+            id = task.remoteId,
+            name = task.title,
+            completed = task.isCompleted,
+            photoBase64 = task.photoBase64
+        )
+    }
+
+    suspend fun syncPendingTasks() {
+        val unsynced = taskDao.getPendingTasks()
+
+        for (task in unsynced) {
+            try {
+                when (task.syncStatus) {
+                    SyncStatus.PENDING_CREATE -> {
+                        val dto = taskEntityToDto(task)
+                        val response = taskApi.addTask(dto)
+                        if (response.isSuccessful) {
+                            val created = response.body()?.values?.lastOrNull()
+                            if (created != null) {
+                                taskDao.updateRemoteId(task.id!!, created.id)
+                                taskDao.update(task.copy(syncStatus = SyncStatus.SYNCED))
+                            }
+                        }
+                    }
+
+                    SyncStatus.PENDING_UPDATE -> {
+                        val dto = taskEntityToDto(task)
+                        val response = taskApi.updateTask(dto)
+                        if (response.isSuccessful)
+                            taskDao.update(task.copy(syncStatus = SyncStatus.SYNCED))
+                    }
+
+                    SyncStatus.PENDING_DELETE -> {
+                    }
+
+                    else -> Unit
+                }
+            } catch (e: Exception) {
+                return
+            }
+        }
+    }
+
+
+
+
     suspend fun getTasks(): List<TaskEntity> {
         return try {
             val response = taskApi.getTasks()
